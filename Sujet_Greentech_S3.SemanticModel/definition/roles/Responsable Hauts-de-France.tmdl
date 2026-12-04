@@ -1,0 +1,8 @@
+/// Lille
+role 'Responsable Hauts-de-France'
+	modelPermission: read
+
+	tablePermission D_Geo = [Code_region] = "32"
+
+	annotation PBI_Id = 2a95e7fa41cd4629a845635d22b6bd6e
+

@@ -1,0 +1,113 @@
+/// Table qui regroupe les mesures du rapport
+table _Mesures
+	lineageTag: 7d248f03-568c-42ee-af96-bf86f6d50a79
+
+	measure 'Nb DPE' = COUNTROWS ( F_DPE )
+		formatString: #,0
+		displayFolder: Volumes
+		lineageTag: 7d2a5712-9339-4c7c-b106-46016fceda61
+
+	measure 'Nb passoires (F-G)' = CALCULATE ( [Nb DPE], D_Etiquette[Passoire] = TRUE () )
+		formatString: #,0
+		displayFolder: Passoires
+		lineageTag: 22927b1f-52e5-4a9c-8828-13377a945272
+
+	measure '% passoires (F-G)' = DIVIDE ( [Nb passoires (F-G)], [Nb DPE] )
+		formatString: 0.0 %
+		displayFolder: Passoires
+		lineageTag: 8313dc02-8f10-48d9-b5e5-aa2e09bb54ba
+
+	measure 'Nb interdits à la location d''ici 2034 (E-F-G)' = CALCULATE ( [Nb DPE], NOT ISBLANK ( D_Etiquette[Interdiction_location] ) )
+		formatString: #,0
+		displayFolder: Passoires
+		lineageTag: 5d06b7bc-62e2-4ee6-a87d-55d3c3e5635b
+
+	measure '% interdits à la location d''ici 2034 (E-F-G)' = DIVIDE ( [Nb interdits à la location d'ici 2034 (E-F-G)], [Nb DPE] )
+		formatString: 0.0 %
+		displayFolder: Passoires
+		lineageTag: 3b5f876b-b8c9-4c80-8a0b-911521f19ddf
+
+	measure 'Conso moyenne (kWh/m²/an)' = AVERAGE ( F_DPE[conso_5_usages_par_m2_ep] )
+		formatString: #,0
+		displayFolder: Performance
+		lineageTag: 020a3d90-859e-4f3b-8d8b-8b2a2d742080
+
+	measure 'GES moyen (kg CO2/m²/an)' = AVERAGE ( F_DPE[emission_ges_5_usages_par_m2] )
+		formatString: #,0.0
+		displayFolder: Performance
+		lineageTag: 4c02de73-19bd-4199-963b-2aebaf423eee
+
+	/// Les DPE d'immeuble portent sur tout le bâtiment : on les exclut pour rester sur une facture de logement
+	measure 'Coût annuel moyen par logement (€)' = CALCULATE ( AVERAGE ( F_DPE[cout_total_5_usages] ), D_TypeBatiment[type_batiment] <> "immeuble" )
+		formatString: #,0 "€"
+		displayFolder: Performance
+		lineageTag: 14472f76-1b0f-483a-9d3c-eb5315e3d81d
+
+	measure 'Surface moyenne par logement (m²)' = CALCULATE ( AVERAGE ( F_DPE[surface_habitable_logement] ), D_TypeBatiment[type_batiment] <> "immeuble" )
+		formatString: #,0.0
+		displayFolder: Performance
+		lineageTag: 32658dad-3605-43ba-906c-7c4287e12f75
+
+	measure '% chauffage électrique' = DIVIDE ( CALCULATE ( [Nb DPE], F_DPE[Energie_chauffage] = "Électricité" ), [Nb DPE] )
+		formatString: 0.0 %
+		displayFolder: Performance
+		lineageTag: 4437195d-67ff-48fc-b4f7-20e6557e5059
+
+	/// Part moyenne de chaque poste dans les pertes d'un logement (la somme des postes vaut ~100 %)
+	measure 'Part des pertes de chaleur' = AVERAGE ( F_Deperdition[Part_du_DPE] )
+		formatString: 0.0 %
+		displayFolder: Déperditions
+		lineageTag: 1448bb34-75fa-4723-acd8-55f27a88846e
+
+	/// Pour comparer des répartitions entre villes de tailles différentes
+	measure '% des DPE' = DIVIDE ( [Nb DPE], CALCULATE ( [Nb DPE], REMOVEFILTERS ( D_Etiquette ) ) )
+		formatString: 0.0 %
+		displayFolder: Comparaison
+		lineageTag: 8bec3851-b343-42be-8faf-8aaf525838ab
+
+	measure 'Titre comparaison' = SELECTEDVALUE ( 'Ville A'[Ville], "Lyon" ) & " vs " & SELECTEDVALUE ( 'Ville B'[Ville], "Lille" )
+		displayFolder: Comparaison
+		lineageTag: 34835080-fd04-482e-a7b0-a3f895a6b304
+
+	measure 'Synthèse passoires' =
+			VAR VilleA = SELECTEDVALUE ( 'Ville A'[Ville], "Lyon" )
+			VAR VilleB = SELECTEDVALUE ( 'Ville B'[Ville], "Lille" )
+			VAR A = CALCULATE ( [% passoires (F-G)], REMOVEFILTERS ( D_Geo ), D_Geo[Ville] = VilleA )
+			VAR B = CALCULATE ( [% passoires (F-G)], REMOVEFILTERS ( D_Geo ), D_Geo[Ville] = VilleB )
+			VAR Ecart = ABS ( A - B ) * 100
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( A ) || ISBLANK ( B ), "Vous n'avez pas accès aux données de l'une des deux villes.",
+			        VilleA = VilleB, "Choisissez deux villes différentes.",
+			        VilleA & " compte " & FORMAT ( A, "0.0 %", "fr-FR" ) & " de passoires (F-G) contre " & FORMAT ( B, "0.0 %", "fr-FR" )
+			            & " à " & VilleB & ", soit " & FORMAT ( Ecart, "0.0", "fr-FR" ) & " point(s) " & IF ( A > B, "de plus.", "de moins." )
+			    )
+		displayFolder: Comparaison
+		lineageTag: da908e7e-ec93-4514-8dc4-d753dcebec10
+
+	/// Couleur officielle de l'étiquette, pour la mise en forme conditionnelle (fx > Valeur du champ)
+	measure 'Couleur étiquette' = SELECTEDVALUE ( D_Etiquette[Couleur] )
+		displayFolder: Mise en forme
+		lineageTag: c33014a5-2790-4e85-bf6c-a339fcaa4971
+
+	/// Part des passoires (F-G) qui sont des appartements de 30 m² ou moins
+	measure 'Part des passoires de 30 m² ou moins' =
+			DIVIDE (
+			    CALCULATE ( [Nb passoires (F-G)], D_TypeBatiment[type_batiment] = "appartement", F_DPE[surface_habitable_logement] <= 30 ),
+			    [Nb passoires (F-G)]
+			)
+		formatString: 0 %
+		displayFolder: Passoires
+		lineageTag: 473872d2-a1a0-4a2b-a962-b8a6d1d2defa
+
+	column Mesures
+		isHidden
+		lineageTag: 4d30ea09-c0c2-440a-8b9d-b9d68ff4487d
+		isNameInferred
+		sourceColumn: [Mesures]
+
+	partition _Mesures = calculated
+		mode: import
+		source = ROW("Mesures", BLANK())
+

@@ -1,0 +1,16 @@
+// Modélisation > Nouvelle table, puis "Marquer comme table de dates" sur la colonne Date
+Date =
+VAR Debut = DATE ( YEAR ( MIN ( F_DPE[date_etablissement_dpe] ) ), 1, 1 )
+VAR Fin = DATE ( YEAR ( MAX ( F_DPE[date_etablissement_dpe] ) ), 12, 31 )
+RETURN
+    ADDCOLUMNS (
+        CALENDAR ( Debut, Fin ),
+        "Jour", DAY ( [Date] ),
+        "Mois_num", MONTH ( [Date] ),
+        "Mois", FORMAT ( [Date], "mmmm", "fr-FR" ),
+        "Trimestre", "T" & QUARTER ( [Date] ),
+        "Annee", YEAR ( [Date] ),
+        "Annee_mois", FORMAT ( [Date], "yyyy-mm" ),
+        // Le coefficient électrique du DPE passe de 2,3 à 1,9 au 1er janvier 2026 : les DPE électriques deviennent plus favorables
+        "Methode_DPE", IF ( [Date] < DATE ( 2026, 1, 1 ), "Coef. élec. 2,3", "Coef. élec. 1,9 (depuis 2026)" )
+    )

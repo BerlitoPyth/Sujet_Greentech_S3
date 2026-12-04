@@ -1,0 +1,42 @@
+table Comparaison
+	lineageTag: dcdf328f-734e-4769-a645-139a5f8890ad
+
+	/// Applique n'importe quelle mesure à la Ville A, à la Ville B ou à leur écart. Le RLS reste actif.
+	calculationGroup
+		precedence: 10
+
+		calculationItem 'Ville A' =
+				VAR Ville = SELECTEDVALUE ( 'Ville A'[Ville], "Lyon" )
+				RETURN
+				    CALCULATE ( SELECTEDMEASURE (), REMOVEFILTERS ( D_Geo ), D_Geo[Ville] = Ville )
+
+		calculationItem 'Ville B' =
+				VAR Ville = SELECTEDVALUE ( 'Ville B'[Ville], "Lille" )
+				RETURN
+				    CALCULATE ( SELECTEDMEASURE (), REMOVEFILTERS ( D_Geo ), D_Geo[Ville] = Ville )
+
+		/// Passe par les deux autres éléments pour que les mesures imbriquées soient évaluées sur la bonne ville
+		calculationItem 'Écart (A - B)' =
+				// Un écart n'a pas de sens pour les mesures texte : on les laisse passer telles quelles
+				IF (
+				    ISSELECTEDMEASURE ( [Synthèse passoires], [Titre comparaison] ),
+				    SELECTEDMEASURE (),
+				    CALCULATE ( SELECTEDMEASURE (), Comparaison[Comparaison] = "Ville A" )
+				        - CALCULATE ( SELECTEDMEASURE (), Comparaison[Comparaison] = "Ville B" )
+				)
+
+	column Comparaison
+		dataType: string
+		lineageTag: 96dcc95c-cb4a-4750-9f75-ef21f45c5406
+		sourceColumn: Name
+		sortByColumn: Ordinal
+
+	column Ordinal
+		dataType: int64
+		isHidden
+		lineageTag: 25265a77-cd96-4158-98b7-07a33b9e7de3
+		summarizeBy: none
+		sourceColumn: Ordinal
+
+	partition Partition_Comparaison = calculationGroup
+

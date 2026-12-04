@@ -1,0 +1,9 @@
+// Modélisation > Gérer les rôles. Filtre posé sur D_Geo : il descend vers F_DPE puis F_Deperdition.
+
+// Rôle "Admin" : aucun filtre, voit les 3 villes
+
+// Rôle "Responsable Auvergne-Rhône-Alpes" (Lyon + Grenoble), table D_Geo :
+[Code_region] = "84"
+
+// Rôle "Responsable Hauts-de-France" (Lille), table D_Geo :
+[Code_region] = "32"

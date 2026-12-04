@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Sujet_Greentech_S3"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ca0f3a3d-417a-44ec-8f1c-05053e233050"
+  }
+}

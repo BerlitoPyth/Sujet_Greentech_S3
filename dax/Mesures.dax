@@ -1,0 +1,57 @@
+// À créer dans une table vide "_Mesures" (Accueil > Entrer des données > Charger, puis supprimer la colonne)
+
+Nb DPE =
+COUNTROWS ( F_DPE )
+
+Nb passoires (F-G) =
+CALCULATE ( [Nb DPE], D_Etiquette[Passoire] = TRUE () )
+
+% passoires (F-G) =
+DIVIDE ( [Nb passoires (F-G)], [Nb DPE] )
+
+Nb interdits à la location d'ici 2034 (E-F-G) =
+CALCULATE ( [Nb DPE], NOT ISBLANK ( D_Etiquette[Interdiction_location] ) )
+
+% interdits à la location d'ici 2034 (E-F-G) =
+DIVIDE ( [Nb interdits à la location d'ici 2034 (E-F-G)], [Nb DPE] )
+
+Conso moyenne (kWh/m²/an) =
+AVERAGE ( F_DPE[conso_5_usages_par_m2_ep] )
+
+GES moyen (kg CO2/m²/an) =
+AVERAGE ( F_DPE[emission_ges_5_usages_par_m2] )
+
+// Les DPE d'immeuble portent sur tout le bâtiment : on les exclut pour rester sur une facture de logement
+Coût annuel moyen par logement (€) =
+CALCULATE ( AVERAGE ( F_DPE[cout_total_5_usages] ), D_TypeBatiment[type_batiment] <> "immeuble" )
+
+Surface moyenne par logement (m²) =
+CALCULATE ( AVERAGE ( F_DPE[surface_habitable_logement] ), D_TypeBatiment[type_batiment] <> "immeuble" )
+
+% chauffage électrique =
+DIVIDE ( CALCULATE ( [Nb DPE], F_DPE[Energie_chauffage] = "Électricité" ), [Nb DPE] )
+
+// Part moyenne de chaque poste dans les pertes d'un logement (la somme des postes vaut ~100 %)
+Part des pertes de chaleur =
+AVERAGE ( F_Deperdition[Part_du_DPE] )
+
+Part des passoires de 30 m² ou moins =
+DIVIDE (
+    CALCULATE ( [Nb passoires (F-G)], D_TypeBatiment[type_batiment] = "appartement", F_DPE[surface_habitable_logement] <= 30 ),
+    [Nb passoires (F-G)]
+)
+
+// Couleur officielle de l'étiquette, pour la mise en forme conditionnelle (fx > Valeur du champ)
+Couleur étiquette =
+SELECTEDVALUE ( D_Etiquette[Couleur] )
+
+
+// ===== Colonnes calculées =====
+
+// D_Geo : centre de chaque secteur pour la carte à bulles
+Latitude_secteur = CALCULATE ( AVERAGE ( F_DPE[Latitude] ) )
+Longitude_secteur = CALCULATE ( AVERAGE ( F_DPE[Longitude] ) )
+
+// D_Etiquette : regroupement pour comparer les profils (trié par Tri_groupe)
+Groupe = SWITCH ( TRUE (), D_Etiquette[Passoire], "Passoires F-G", D_Etiquette[Etiquette] = "E", "E (2034)", "A à D" )
+Tri_groupe = SWITCH ( TRUE (), D_Etiquette[Passoire], 3, D_Etiquette[Etiquette] = "E", 2, 1 )

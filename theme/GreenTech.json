@@ -1,0 +1,26 @@
+{
+  "name": "GreenTech DPE",
+  "dataColors": ["#23707A", "#00D47F", "#8CC5CC", "#D63A3A", "#F59494", "#3366A8", "#A9D6DB", "#5A4A3F"],
+  "background": "#FFFFFF",
+  "foreground": "#1A2B2E",
+  "tableAccent": "#23707A",
+  "good": "#00D47F",
+  "neutral": "#8CC5CC",
+  "bad": "#D63A3A",
+  "maximum": "#D63A3A",
+  "center": "#F59494",
+  "minimum": "#8CC5CC",
+  "textClasses": {
+    "title": { "fontFace": "Segoe UI Semibold", "fontSize": 14, "color": "#1A2B2E" },
+    "header": { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#1A2B2E" },
+    "label": { "fontFace": "Segoe UI", "fontSize": 10, "color": "#4F6266" },
+    "callout": { "fontFace": "Segoe UI Bold", "fontSize": 28, "color": "#1A2B2E" }
+  },
+  "visualStyles": {
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#F8F9FA" } }, "transparency": 0 }]
+      }
+    }
+  }
+}

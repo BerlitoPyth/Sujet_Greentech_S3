@@ -1,0 +1,59 @@
+// ===== 1. Tables de sélection (Modélisation > Nouvelle table), SANS relation avec le modèle =====
+// Elles alimentent deux slicers à sélection unique ; une relation filtrerait tout le rapport sur une seule ville
+
+Ville A = DISTINCT ( D_Geo[Ville] )
+
+Ville B = DISTINCT ( D_Geo[Ville] )
+
+
+// ===== 2. Groupe de calcul "Comparaison" (Vue Modèle > Groupe de calcul), colonne "Comparaison" =====
+// Il s'applique à n'importe quelle mesure : pas besoin de dupliquer chaque mesure en version A et B.
+// REMOVEFILTERS ne lève pas le RLS : un responsable de région ne voit jamais une ville hors de sa région.
+
+// Élément "Ville A" (ordre 1)
+VAR Ville = SELECTEDVALUE ( 'Ville A'[Ville], "Lyon" )
+RETURN
+    CALCULATE ( SELECTEDMEASURE (), REMOVEFILTERS ( D_Geo ), D_Geo[Ville] = Ville )
+
+// Élément "Ville B" (ordre 2)
+VAR Ville = SELECTEDVALUE ( 'Ville B'[Ville], "Lille" )
+RETURN
+    CALCULATE ( SELECTEDMEASURE (), REMOVEFILTERS ( D_Geo ), D_Geo[Ville] = Ville )
+
+// Élément "Écart (A - B)" (ordre 3)
+// On passe par les deux autres éléments : les mesures imbriquées (ex. le dénominateur de % des DPE)
+// sont alors évaluées sur la bonne ville, au lieu de recevoir elles aussi l'écart
+// Un écart n'a pas de sens pour les mesures texte : on les laisse passer telles quelles
+IF (
+    ISSELECTEDMEASURE ( [Synthèse passoires], [Titre comparaison] ),
+    SELECTEDMEASURE (),
+    CALCULATE ( SELECTEDMEASURE (), Comparaison[Comparaison] = "Ville A" )
+        - CALCULATE ( SELECTEDMEASURE (), Comparaison[Comparaison] = "Ville B" )
+)
+
+
+// ===== 3. Mesures (table _Mesures) =====
+
+// Pour comparer des répartitions (étiquettes, postes de pertes) entre villes de tailles différentes
+% des DPE =
+DIVIDE ( [Nb DPE], CALCULATE ( [Nb DPE], REMOVEFILTERS ( D_Etiquette ) ) )
+
+Titre comparaison =
+SELECTEDVALUE ( 'Ville A'[Ville], "Lyon" ) & " vs " & SELECTEDVALUE ( 'Ville B'[Ville], "Lille" )
+
+// Phrase de synthèse affichée dans une carte, qui s'adapte aux villes choisies
+Synthèse passoires =
+VAR VilleA = SELECTEDVALUE ( 'Ville A'[Ville], "Lyon" )
+VAR VilleB = SELECTEDVALUE ( 'Ville B'[Ville], "Lille" )
+VAR A = CALCULATE ( [% passoires (F-G)], REMOVEFILTERS ( D_Geo ), D_Geo[Ville] = VilleA )
+VAR B = CALCULATE ( [% passoires (F-G)], REMOVEFILTERS ( D_Geo ), D_Geo[Ville] = VilleB )
+VAR Ecart = ABS ( A - B ) * 100
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( A ) || ISBLANK ( B ), "Vous n'avez pas accès aux données de l'une des deux villes.",
+        VilleA = VilleB, "Choisissez deux villes différentes.",
+        // Le motif de FORMAT utilise toujours le point ; "fr-FR" affiche ensuite la virgule
+        VilleA & " compte " & FORMAT ( A, "0.0 %", "fr-FR" ) & " de passoires (F-G) contre " & FORMAT ( B, "0.0 %", "fr-FR" )
+            & " à " & VilleB & ", soit " & FORMAT ( Ecart, "0.0", "fr-FR" ) & " point(s) " & IF ( A > B, "de plus.", "de moins." )
+    )

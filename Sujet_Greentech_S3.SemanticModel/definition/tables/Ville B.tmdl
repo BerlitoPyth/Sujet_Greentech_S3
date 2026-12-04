@@ -1,0 +1,13 @@
+/// Choix de la 2e ville comparée (sans relation avec le modèle)
+table 'Ville B'
+	lineageTag: 5c1c9908-cc54-4c51-a2a6-0fc2d497f9b1
+
+	column Ville
+		lineageTag: ac663c8b-f3b1-4c0e-9d46-5dc471dbd420
+		isNameInferred
+		sourceColumn: D_Geo[Ville]
+
+	partition 'Ville B' = calculated
+		mode: import
+		source = DISTINCT(D_Geo[Ville])
+

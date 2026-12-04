@@ -1,0 +1,36 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: fr-FR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+annotation PBI_QueryOrder = ["F_DPE","F_Deperdition","D_Geo","D_Etiquette","D_Periode","D_TypeBatiment","fnDpe","DPE_Brut","DPE_Nettoye"]
+
+ref table F_DPE
+ref table F_Deperdition
+ref table D_Geo
+ref table D_Etiquette
+ref table D_Periode
+ref table D_TypeBatiment
+ref table _Mesures
+ref table 'Ville A'
+ref table 'Ville B'
+ref table Comparaison
+ref table DateTableTemplate_154e057d-25fd-4d35-917d-7c5022171df1
+ref table LocalDateTable_10ec7a98-9068-4b87-a6dd-734d1be9d2ac
+ref table Date
+
+ref role Admin
+ref role 'Responsable Auvergne-Rhône-Alpes'
+ref role 'Responsable Hauts-de-France'
+
+ref cultureInfo fr-FR
+

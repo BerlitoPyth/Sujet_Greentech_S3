@@ -1,0 +1,69 @@
+/// Calendrier couvrant les années des DPE ; Methode_DPE sépare les DPE avant/après le coefficient électrique 2026
+table Date
+	lineageTag: 9c35a3f9-5396-445d-95b5-18dc17df6f9d
+	dataCategory: Time
+
+	column Date
+		isUnique
+		formatString: dd/mm/yyyy
+		lineageTag: 6d2a869a-5e60-49b2-8c0c-b4fee8d20ba4
+		isNameInferred
+		sourceColumn: [Date]
+
+	column Jour
+		lineageTag: f740d9bb-96dc-47cf-a08d-f73e053baed1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Jour]
+
+	column Mois_num
+		isHidden
+		lineageTag: b050546a-a8e6-457e-92ec-b76eaa2ddb42
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mois_num]
+
+	column Mois
+		lineageTag: 3df0544b-e9b9-4207-bce0-facafc09fe1f
+		isNameInferred
+		sourceColumn: [Mois]
+		sortByColumn: Mois_num
+
+	column Trimestre
+		lineageTag: 07cf5be4-d595-470d-b11e-58ef38ad2a3f
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+	column Annee
+		lineageTag: 46590f22-18b0-478f-90b4-dd8bc86c1536
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Annee]
+
+	column Annee_mois
+		lineageTag: cf86d426-9308-4a4c-9c23-f89959fb03bf
+		isNameInferred
+		sourceColumn: [Annee_mois]
+
+	column Methode_DPE
+		lineageTag: 8508ff72-734b-43d9-bc7d-619d7e970d4b
+		isNameInferred
+		sourceColumn: [Methode_DPE]
+
+	partition Date = calculated
+		mode: import
+		source =
+				VAR Debut = DATE ( YEAR ( MIN ( F_DPE[date_etablissement_dpe] ) ), 1, 1 )
+				VAR Fin = DATE ( YEAR ( MAX ( F_DPE[date_etablissement_dpe] ) ), 12, 31 )
+				RETURN
+				    ADDCOLUMNS (
+				        CALENDAR ( Debut, Fin ),
+				        "Jour", DAY ( [Date] ),
+				        "Mois_num", MONTH ( [Date] ),
+				        "Mois", FORMAT ( [Date], "mmmm", "fr-FR" ),
+				        "Trimestre", "T" & QUARTER ( [Date] ),
+				        "Annee", YEAR ( [Date] ),
+				        "Annee_mois", FORMAT ( [Date], "yyyy-mm" ),
+				        "Methode_DPE", IF ( [Date] < DATE ( 2026, 1, 1 ), "Coef. élec. 2,3", "Coef. élec. 1,9 (depuis 2026)" )
+				    )
+

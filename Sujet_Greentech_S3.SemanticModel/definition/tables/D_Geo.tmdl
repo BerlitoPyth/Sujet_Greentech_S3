@@ -1,0 +1,118 @@
+/// Région > Département > Ville > Secteur, clé = code postal
+table D_Geo
+	lineageTag: 955423a5-dc8b-46a4-9c63-295b82f9d59b
+
+	column code_postal_ban
+		dataType: string
+		lineageTag: d59ec3ff-e9a9-4162-b5ee-0a89caae708f
+		sourceColumn: code_postal_ban
+
+	column Secteur
+		dataType: string
+		lineageTag: 42e3d58d-e26d-453d-b9f2-8a43419b06e8
+		sourceColumn: Secteur
+		sortByColumn: Tri_secteur
+
+	column Tri_secteur
+		dataType: int64
+		isHidden
+		lineageTag: 0831e928-b881-426a-bee7-d9afc8e4d476
+		summarizeBy: none
+		sourceColumn: Tri_secteur
+
+	column Ville
+		dataType: string
+		lineageTag: 6bec2c7a-97a7-436e-9e4f-c8973ebaa8c3
+		dataCategory: City
+		sourceColumn: Ville
+
+	column Code_INSEE_ville
+		dataType: string
+		lineageTag: 400b86c0-dadb-4e87-bd67-0bad0761672d
+		sourceColumn: Code_INSEE_ville
+
+	column Departement
+		dataType: string
+		lineageTag: 64490f64-0a20-410f-a97c-9b4975019068
+		sourceColumn: Departement
+
+	column Code_departement
+		dataType: string
+		lineageTag: a63227d6-0f59-47b8-af96-53105115f30a
+		sourceColumn: Code_departement
+
+	column Region
+		dataType: string
+		lineageTag: 25b43b5e-cecc-4c3a-9564-a735baabb82d
+		dataCategory: StateOrProvince
+		sourceColumn: Region
+
+	column Code_region
+		dataType: string
+		lineageTag: 7eb32c01-79e0-44f3-8646-50d03da32e0a
+		sourceColumn: Code_region
+
+	/// Centre du secteur (moyenne des DPE géolocalisés) pour la carte à bulles
+	column Latitude_secteur = CALCULATE ( AVERAGE ( F_DPE[Latitude] ) )
+		lineageTag: 6c47e5c6-c643-43e6-b80a-8484645945b5
+		dataCategory: Latitude
+		summarizeBy: none
+
+	/// Centre du secteur (moyenne des DPE géolocalisés) pour la carte à bulles
+	column Longitude_secteur = CALCULATE ( AVERAGE ( F_DPE[Longitude] ) )
+		lineageTag: c44e1fc4-2d89-4366-9070-21529d7b8a06
+		dataCategory: Longitude
+		summarizeBy: none
+
+	hierarchy Territoire
+		lineageTag: 0651eb80-4540-4b53-bbc0-8dccc03bd88f
+
+		level Région
+			lineageTag: aab2ba7f-885c-44e8-ac3d-124c2c289ba3
+			column: Region
+
+		level Département
+			lineageTag: de3d1d6a-cd55-48e9-8df6-f1a9588fa6b4
+			column: Departement
+
+		level Ville
+			lineageTag: e700507d-8bd3-4b2c-8f49-8b9f10f2c28f
+			column: Ville
+
+		level Secteur
+			lineageTag: 28297925-ec13-48b4-a5fd-696a6af375cd
+			column: Secteur
+
+	partition D_Geo = m
+		mode: import
+		source =
+				// Table saisie à la main : les noms de commune de l'API sont incohérents ("LYON", "Lyon 2e Arrondissement", "old Lille")
+				// et 2 454 DPE n'ont ni département ni région. Le code postal, toujours renseigné, sert de clé.
+				let
+				    Source = #table(
+				        type table [
+				            code_postal_ban = text, Secteur = text, Tri_secteur = Int64.Type, Ville = text, Code_INSEE_ville = text,
+				            Departement = text, Code_departement = text, Region = text, Code_region = text
+				        ],
+				        {
+				            {"69001", "Lyon 1er", 1, "Lyon", "69123", "Rhône", "69", "Auvergne-Rhône-Alpes", "84"},
+				            {"69002", "Lyon 2e", 2, "Lyon", "69123", "Rhône", "69", "Auvergne-Rhône-Alpes", "84"},
+				            {"69003", "Lyon 3e", 3, "Lyon", "69123", "Rhône", "69", "Auvergne-Rhône-Alpes", "84"},
+				            {"69004", "Lyon 4e", 4, "Lyon", "69123", "Rhône", "69", "Auvergne-Rhône-Alpes", "84"},
+				            {"69005", "Lyon 5e", 5, "Lyon", "69123", "Rhône", "69", "Auvergne-Rhône-Alpes", "84"},
+				            {"69006", "Lyon 6e", 6, "Lyon", "69123", "Rhône", "69", "Auvergne-Rhône-Alpes", "84"},
+				            {"69007", "Lyon 7e", 7, "Lyon", "69123", "Rhône", "69", "Auvergne-Rhône-Alpes", "84"},
+				            {"69008", "Lyon 8e", 8, "Lyon", "69123", "Rhône", "69", "Auvergne-Rhône-Alpes", "84"},
+				            {"69009", "Lyon 9e", 9, "Lyon", "69123", "Rhône", "69", "Auvergne-Rhône-Alpes", "84"},
+				            {"38000", "Grenoble 38000", 10, "Grenoble", "38185", "Isère", "38", "Auvergne-Rhône-Alpes", "84"},
+				            {"38100", "Grenoble 38100", 11, "Grenoble", "38185", "Isère", "38", "Auvergne-Rhône-Alpes", "84"},
+				            {"59000", "Lille 59000", 12, "Lille", "59350", "Nord", "59", "Hauts-de-France", "32"},
+				            {"59800", "Lille 59800", 13, "Lille", "59350", "Nord", "59", "Hauts-de-France", "32"},
+				            {"59777", "Lille Euralille", 14, "Lille", "59350", "Nord", "59", "Hauts-de-France", "32"},
+				            {"59160", "Lomme", 15, "Lille", "59350", "Nord", "59", "Hauts-de-France", "32"},
+				            {"59260", "Hellemmes", 16, "Lille", "59350", "Nord", "59", "Hauts-de-France", "32"}
+				        }
+				    )
+				in
+				    Source
+

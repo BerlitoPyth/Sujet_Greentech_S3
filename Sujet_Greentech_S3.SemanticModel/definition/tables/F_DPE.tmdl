@@ -1,0 +1,172 @@
+/// Un DPE par ligne (existant + neuf), Lyon, Grenoble et Lille
+table F_DPE
+	lineageTag: f3b13f76-e7f7-4974-be84-85e8aa592375
+
+	column numero_dpe
+		dataType: string
+		lineageTag: bcd88e00-2c7a-4a2b-a707-5c621dc7ace7
+		summarizeBy: none
+		sourceColumn: numero_dpe
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: a5d71c40-c2e9-4561-96b9-e2778894081c
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_etablissement_dpe
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 3b70f874-b490-4122-95cc-0e852859c479
+		summarizeBy: none
+		sourceColumn: date_etablissement_dpe
+
+		variation Variation
+			isDefault
+			relationship: 8819c527-a855-48f4-b29c-dba5f8764f35
+			defaultHierarchy: LocalDateTable_10ec7a98-9068-4b87-a6dd-734d1be9d2ac.'Hiérarchie de dates'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_postal_ban
+		dataType: string
+		isHidden
+		lineageTag: 0eeafbb2-fc34-42ce-8071-445eb38abe31
+		summarizeBy: none
+		sourceColumn: code_postal_ban
+
+		annotation SummarizationSetBy = Automatic
+
+	column Latitude
+		dataType: double
+		lineageTag: cd5fe8fe-7dbd-4805-b66c-d1a979b7387c
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: Latitude
+
+		annotation SummarizationSetBy = Automatic
+
+	column Longitude
+		dataType: double
+		lineageTag: 505f2d5d-d119-4775-bab8-94c17ce06df9
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: Longitude
+
+		annotation SummarizationSetBy = Automatic
+
+	column Adresse_exacte
+		dataType: boolean
+		lineageTag: c1815807-c3cd-4c92-b414-672e6bf6fb0c
+		summarizeBy: none
+		sourceColumn: Adresse_exacte
+
+		annotation SummarizationSetBy = Automatic
+
+	column type_batiment
+		dataType: string
+		isHidden
+		lineageTag: ebb79e3b-cab8-4e34-9b2f-ede44f0d87ed
+		summarizeBy: none
+		sourceColumn: type_batiment
+
+		annotation SummarizationSetBy = Automatic
+
+	column periode_construction
+		dataType: string
+		isHidden
+		lineageTag: cbd916f9-bcab-4711-82aa-4305d3316b11
+		summarizeBy: none
+		sourceColumn: periode_construction
+
+		annotation SummarizationSetBy = Automatic
+
+	column annee_construction
+		dataType: int64
+		lineageTag: b395cc75-701a-4d1e-a482-2d3cc5bc81ba
+		summarizeBy: none
+		sourceColumn: annee_construction
+
+		annotation SummarizationSetBy = Automatic
+
+	column surface_habitable_logement
+		dataType: double
+		lineageTag: d6c4b656-2b7b-47fe-a7ed-6ba14d7e9f62
+		summarizeBy: none
+		sourceColumn: surface_habitable_logement
+
+		annotation SummarizationSetBy = Automatic
+
+	column etiquette_dpe
+		dataType: string
+		isHidden
+		lineageTag: 92abfb9a-7c0d-4044-978b-1394e2157d56
+		summarizeBy: none
+		sourceColumn: etiquette_dpe
+
+		annotation SummarizationSetBy = Automatic
+
+	column etiquette_ges
+		dataType: string
+		lineageTag: 93251942-d229-4b15-840c-2a18a633a8b1
+		summarizeBy: none
+		sourceColumn: etiquette_ges
+
+		annotation SummarizationSetBy = Automatic
+
+	column conso_5_usages_par_m2_ep
+		dataType: double
+		lineageTag: d2ff448e-ad53-4dac-9656-87b0ce2cd5d4
+		summarizeBy: none
+		sourceColumn: conso_5_usages_par_m2_ep
+
+		annotation SummarizationSetBy = Automatic
+
+	column emission_ges_5_usages_par_m2
+		dataType: double
+		lineageTag: 90b2fb44-d21f-4477-acea-59747bd05389
+		summarizeBy: none
+		sourceColumn: emission_ges_5_usages_par_m2
+
+		annotation SummarizationSetBy = Automatic
+
+	column cout_total_5_usages
+		dataType: double
+		lineageTag: c154f601-f33b-45b1-b158-718480db8973
+		summarizeBy: none
+		sourceColumn: cout_total_5_usages
+
+		annotation SummarizationSetBy = Automatic
+
+	column Energie_chauffage
+		dataType: string
+		lineageTag: 3ffe2614-948d-49fb-9a7e-41bf8d090809
+		summarizeBy: none
+		sourceColumn: Energie_chauffage
+
+		annotation SummarizationSetBy = Automatic
+
+	column qualite_isolation_enveloppe
+		dataType: string
+		lineageTag: 109e51c5-d106-4ca9-8145-6d50cd536f1b
+		summarizeBy: none
+		sourceColumn: qualite_isolation_enveloppe
+
+		annotation SummarizationSetBy = Automatic
+
+	partition F_DPE = m
+		mode: import
+		source =
+				let
+				    Source = DPE_Nettoye,
+				    // Les déperditions vivent dans F_Deperdition (une ligne par poste)
+				    SansDeperditions = Table.RemoveColumns(Source, List.Select(Table.ColumnNames(Source), each Text.StartsWith(_, "deperditions_")))
+				in
+				    SansDeperditions
+

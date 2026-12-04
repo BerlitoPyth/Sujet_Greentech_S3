@@ -1,0 +1,77 @@
+/// Étiquettes DPE A à G : tri, couleur officielle, seuil, calendrier loi Climat
+table D_Etiquette
+	lineageTag: 9013e25e-fe74-4bbd-8901-84a324fea718
+
+	column Etiquette
+		dataType: string
+		lineageTag: e7651ac7-62a4-4949-b063-2f5e4a238c27
+		sourceColumn: Etiquette
+		sortByColumn: Tri
+
+	column Tri
+		dataType: int64
+		isHidden
+		lineageTag: 5d6370f2-9729-4a65-b8f1-dbcfcec63676
+		summarizeBy: none
+		sourceColumn: Tri
+
+	column Couleur
+		dataType: string
+		lineageTag: 6c88e5ba-1b03-41f2-944b-6f3156f9059b
+		sourceColumn: Couleur
+
+	column Conso_max_kWh_m2
+		dataType: int64
+		lineageTag: 15c6b455-d6b3-43cf-a0a0-63ad736c53d2
+		summarizeBy: none
+		sourceColumn: Conso_max_kWh_m2
+
+	column Passoire
+		dataType: boolean
+		lineageTag: 94d20019-a737-4211-b348-3d40732f38e3
+		sourceColumn: Passoire
+
+	column Interdiction_location
+		dataType: int64
+		lineageTag: 255f3829-f99f-44a9-8dc0-c8d99f6923bf
+		summarizeBy: none
+		sourceColumn: Interdiction_location
+
+	column Statut_location
+		dataType: string
+		lineageTag: 823440bf-c61c-49b5-9a03-bca357b96d70
+		sourceColumn: Statut_location
+
+	/// A à D / E / Passoires F-G, pour comparer les profils
+	column Groupe = SWITCH ( TRUE (), D_Etiquette[Passoire], "Passoires F-G", D_Etiquette[Etiquette] = "E", "E (2034)", "A à D" )
+		lineageTag: 86c4d105-82f6-48dd-a153-a25db848b546
+		sortByColumn: Tri_groupe
+
+	column Tri_groupe = SWITCH ( TRUE (), D_Etiquette[Passoire], 3, D_Etiquette[Etiquette] = "E", 2, 1 )
+		isHidden
+		lineageTag: c773007d-a3cd-4229-b078-78eaef37a3e2
+		summarizeBy: none
+
+	partition D_Etiquette = m
+		mode: import
+		source =
+				// Seuils de consommation du DPE 2021 (kWh/m²/an d'énergie primaire) et calendrier de la loi Climat et résilience (métropole)
+				let
+				    Source = #table(
+				        type table [
+				            Etiquette = text, Tri = Int64.Type, Couleur = text, Conso_max_kWh_m2 = nullable Int64.Type,
+				            Passoire = logical, Interdiction_location = nullable Int64.Type, Statut_location = text
+				        ],
+				        {
+				            {"A", 1, "#009C6D", 70, false, null, "Louable"},
+				            {"B", 2, "#52B153", 110, false, null, "Louable"},
+				            {"C", 3, "#78BD76", 180, false, null, "Louable"},
+				            {"D", 4, "#F4E70F", 250, false, null, "Louable"},
+				            {"E", 5, "#F0B50F", 330, false, 2034, "Interdit à la location en 2034"},
+				            {"F", 6, "#EB8235", 420, true, 2028, "Interdit à la location en 2028"},
+				            {"G", 7, "#D7221F", null, true, 2025, "Interdit à la location depuis 2025"}
+				        }
+				    )
+				in
+				    Source
+

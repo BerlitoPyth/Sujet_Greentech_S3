@@ -1,0 +1,149 @@
+/// Extrait les DPE de Lyon, Grenoble et Lille depuis l'API ADEME (dataset : dpe03existant ou dpe02neuf)
+expression fnDpe =
+		// Extrait les DPE de Lyon (9 arrondissements), Grenoble et Lille depuis l'API ADEME.
+		// dataset : "dpe03existant" ou "dpe02neuf"
+		(dataset as text) as table =>
+		let
+		    Colonnes = {
+		        "numero_dpe", "numero_dpe_remplace", "date_etablissement_dpe",
+		        "code_insee_ban", "code_postal_ban", "nom_commune_ban", "code_departement_ban", "code_region_ban",
+		        "_geopoint", "statut_geocodage",
+		        "type_batiment", "periode_construction", "annee_construction", "surface_habitable_logement", "zone_climatique",
+		        "etiquette_dpe", "etiquette_ges", "conso_5_usages_par_m2_ep", "emission_ges_5_usages_par_m2",
+		        "cout_total_5_usages", "type_energie_principale_chauffage", "qualite_isolation_enveloppe",
+		        "deperditions_murs", "deperditions_baies_vitrees", "deperditions_planchers_hauts", "deperditions_planchers_bas",
+		        "deperditions_ponts_thermiques", "deperditions_portes", "deperditions_renouvellement_air"
+		    },
+		    Filtre = "code_insee_ban:(59350 OR 38185 OR 69381 OR 69382 OR 69383 OR 69384 OR 69385 OR 69386 OR 69387 OR 69388 OR 69389)",
+		
+		    // URL de base fixe + RelativePath/Query : sinon Power BI Online refuse l'actualisation (source dynamique)
+		    Page = (after as nullable text) as record =>
+		        Json.Document(
+		            Web.Contents(
+		                "https://data.ademe.fr",
+		                [
+		                    RelativePath = "data-fair/api/v1/datasets/" & dataset & "/lines",
+		                    Query = [size = "10000", select = Text.Combine(Colonnes, ","), qs = Filtre]
+		                        & (if after = null then [] else [after = after]),
+		                    Timeout = #duration(0, 0, 5, 0)
+		                ]
+		            )
+		        ),
+		
+		    // L'API limite à 10 000 lignes par page : on suit le curseur "after" contenu dans le lien "next"
+		    Pages = List.Generate(
+		        () => Page(null),
+		        each _ <> null and List.Count([results]) > 0,
+		        each if Record.HasFields(_, "next") then Page(Uri.Parts([next])[Query][after]) else null,
+		        each [results]
+		    ),
+		
+		    // L'API omet les champs vides et ajoute "_score" : on normalise chaque ligne sur la liste de colonnes
+		    Lignes = List.Transform(List.Combine(Pages), each Record.SelectFields(_, Colonnes, MissingField.UseNull)),
+		    Table = Table.FromRecords(Lignes, Colonnes),
+		    Types = Table.TransformColumnTypes(
+		        Table,
+		        {
+		            {"numero_dpe", type text}, {"numero_dpe_remplace", type text}, {"date_etablissement_dpe", type date},
+		            {"code_insee_ban", type text}, {"code_postal_ban", type text}, {"nom_commune_ban", type text},
+		            {"code_departement_ban", type text}, {"code_region_ban", type text},
+		            {"_geopoint", type text}, {"statut_geocodage", type text},
+		            {"type_batiment", type text}, {"periode_construction", type text}, {"annee_construction", Int64.Type},
+		            {"surface_habitable_logement", type number}, {"zone_climatique", type text},
+		            {"etiquette_dpe", type text}, {"etiquette_ges", type text}, {"conso_5_usages_par_m2_ep", type number},
+		            {"emission_ges_5_usages_par_m2", type number}, {"cout_total_5_usages", type number},
+		            {"type_energie_principale_chauffage", type text}, {"qualite_isolation_enveloppe", type text},
+		            {"deperditions_murs", type number}, {"deperditions_baies_vitrees", type number},
+		            {"deperditions_planchers_hauts", type number}, {"deperditions_planchers_bas", type number},
+		            {"deperditions_ponts_thermiques", type number}, {"deperditions_portes", type number},
+		            {"deperditions_renouvellement_air", type number}
+		        },
+		        "en-US"
+		    )
+		in
+		    Types
+	lineageTag: 55e71c55-9af1-4885-97e3-df2393b66214
+
+	annotation PBI_ResultType = Function
+
+/// DPE existants et neufs réunis, avec la colonne Source
+expression DPE_Brut =
+		let
+		    Existant = Table.AddColumn(fnDpe("dpe03existant"), "Source", each "Existant", type text),
+		    Neuf = Table.AddColumn(fnDpe("dpe02neuf"), "Source", each "Neuf", type text),
+		    Combine = Table.Combine({Existant, Neuf})
+		in
+		    Combine
+	lineageTag: 2a71f96a-010b-4a44-834e-280edaf6464d
+
+	annotation PBI_ResultType = Table
+
+/// Toutes les règles de nettoyage ; base de F_DPE et F_Deperdition
+expression DPE_Nettoye =
+		// Requête intermédiaire (ne pas charger dans le modèle) : sert de base à F_DPE et F_Deperdition
+		let
+		    Source = Table.Buffer(DPE_Brut),
+		
+		    // L'ADEME retire déjà la plupart des DPE remplacés ; on retire ceux qui resteraient pour ne compter chaque logement qu'une fois
+		    Remplaces = Table.Distinct(
+		        Table.SelectColumns(Table.SelectRows(Source, each [numero_dpe_remplace] <> null), {"numero_dpe_remplace"})
+		    ),
+		    SansRemplaces = Table.RemoveColumns(
+		        Table.NestedJoin(Source, {"numero_dpe"}, Remplaces, {"numero_dpe_remplace"}, "Remplacant", JoinKind.LeftAnti),
+		        {"Remplacant"}
+		    ),
+		    SansDoublons = Table.Distinct(SansRemplaces, {"numero_dpe"}),
+		
+		    // _geopoint = "latitude,longitude"
+		    Coordonnees = Table.SplitColumn(SansDoublons, "_geopoint", Splitter.SplitTextByDelimiter(","), {"Latitude", "Longitude"}),
+		    TypesCoord = Table.TransformColumnTypes(Coordonnees, {{"Latitude", type number}, {"Longitude", type number}}, "en-US"),
+		
+		    // Certaines adresses sont géocodées à des centaines de km (jusqu'en Afrique) : hors du cadre de la ville, on vide les coordonnées
+		    Cadres = [#"69" = {45.70, 45.81, 4.76, 4.91}, #"59" = {50.58, 50.67, 2.95, 3.13}, #"38" = {45.15, 45.22, 5.67, 5.76}],
+		    DansCadre = Table.AddColumn(TypesCoord, "Dans_cadre", each
+		        let c = Record.Field(Cadres, Text.Start([code_postal_ban], 2))
+		        in [Latitude] >= c{0} and [Latitude] <= c{1} and [Longitude] >= c{2} and [Longitude] <= c{3},
+		        type logical),
+		    Latitude = Table.ReplaceValue(DansCadre, each [Latitude], each if [Dans_cadre] then [Latitude] else null, Replacer.ReplaceValue, {"Latitude"}),
+		    Longitude = Table.ReplaceValue(Latitude, each [Longitude], each if [Dans_cadre] then [Longitude] else null, Replacer.ReplaceValue, {"Longitude"}),
+		    Geocodage = Table.AddColumn(Longitude, "Adresse_exacte", each Text.StartsWith([statut_geocodage], "adresse géocodée"), type logical),
+		
+		    // Valeurs aberrantes : moins de 9 m² n'est pas un logement décent ; au-delà de 1 000 kWh/m² ce sont des erreurs de saisie
+		    Surface = Table.ReplaceValue(Geocodage, each [surface_habitable_logement],
+		        each if [surface_habitable_logement] <> null and [surface_habitable_logement] < 9 then null else [surface_habitable_logement],
+		        Replacer.ReplaceValue, {"surface_habitable_logement"}),
+		    Conso = Table.ReplaceValue(Surface, each [conso_5_usages_par_m2_ep],
+		        each if [conso_5_usages_par_m2_ep] <> null and [conso_5_usages_par_m2_ep] > 1000 then null else [conso_5_usages_par_m2_ep],
+		        Replacer.ReplaceValue, {"conso_5_usages_par_m2_ep"}),
+		
+		    Energie = Table.AddColumn(Conso, "Energie_chauffage", each
+		        let e = [type_energie_principale_chauffage] in
+		        if e = null or e = "Non affecté" then "Non renseigné"
+		        else if Text.StartsWith(e, "Électricité") then "Électricité"
+		        else if e = "Gaz naturel" then "Gaz"
+		        else if e = "Réseau de Chauffage urbain" then "Réseau de chaleur"
+		        else if e = "Fioul domestique" then "Fioul"
+		        else if Text.StartsWith(e, "Bois") then "Bois"
+		        else "Autre (GPL, charbon…)",
+		        type text),
+		
+		    Colonnes = Table.SelectColumns(Energie, {
+		        "numero_dpe", "Source", "date_etablissement_dpe", "code_postal_ban",
+		        "Latitude", "Longitude", "Adresse_exacte",
+		        "type_batiment", "periode_construction", "annee_construction", "surface_habitable_logement",
+		        "etiquette_dpe", "etiquette_ges", "conso_5_usages_par_m2_ep", "emission_ges_5_usages_par_m2", "cout_total_5_usages",
+		        "Energie_chauffage", "qualite_isolation_enveloppe",
+		        "deperditions_murs", "deperditions_baies_vitrees", "deperditions_planchers_hauts", "deperditions_planchers_bas",
+		        "deperditions_ponts_thermiques", "deperditions_portes", "deperditions_renouvellement_air"
+		    }),
+		    // Table.ReplaceValue fait perdre le type des colonnes remplacées : Power BI les chargerait en texte
+		    Types = Table.TransformColumnTypes(Colonnes, {
+		        {"Latitude", type number}, {"Longitude", type number},
+		        {"surface_habitable_logement", type number}, {"conso_5_usages_par_m2_ep", type number}
+		    })
+		in
+		    Types
+	lineageTag: a053c565-931d-484a-a582-cbeabdd7ec55
+
+	annotation PBI_ResultType = Table
+

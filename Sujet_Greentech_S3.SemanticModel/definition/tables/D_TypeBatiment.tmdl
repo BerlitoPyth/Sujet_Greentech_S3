@@ -1,0 +1,39 @@
+/// Appartement, maison, immeuble (DPE collectif)
+table D_TypeBatiment
+	lineageTag: d49f30ed-d0de-4025-9a50-396d5e59a14d
+
+	column type_batiment
+		dataType: string
+		isHidden
+		lineageTag: 2c8c71aa-4fad-4994-9902-bc3a5fa5b06a
+		sourceColumn: type_batiment
+
+	column 'Type de bâtiment'
+		dataType: string
+		lineageTag: 5155f6c9-c85c-4b9f-bb62-99f7958afe58
+		sourceColumn: Type de bâtiment
+		sortByColumn: Tri
+
+	column Tri
+		dataType: int64
+		isHidden
+		lineageTag: 38cba3ab-f585-4bea-93a7-7b9236c93741
+		summarizeBy: none
+		sourceColumn: Tri
+
+	partition D_TypeBatiment = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [type_batiment = text, #"Type de bâtiment" = text, Tri = Int64.Type],
+				        {
+				            {"appartement", "Appartement", 1},
+				            {"maison", "Maison", 2},
+				            // DPE réalisé pour tout un immeuble : surface et coût portent sur le bâtiment entier
+				            {"immeuble", "Immeuble (DPE collectif)", 3}
+				        }
+				    )
+				in
+				    Source
+

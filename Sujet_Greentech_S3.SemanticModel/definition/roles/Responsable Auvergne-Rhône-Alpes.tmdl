@@ -1,0 +1,8 @@
+/// Lyon et Grenoble
+role 'Responsable Auvergne-Rhône-Alpes'
+	modelPermission: read
+
+	tablePermission D_Geo = [Code_region] = "84"
+
+	annotation PBI_Id = af566028b69e4c3c85e3495cbf18cd6f
+

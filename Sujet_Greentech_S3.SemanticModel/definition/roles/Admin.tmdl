@@ -1,0 +1,6 @@
+/// Accès aux 3 villes
+role Admin
+	modelPermission: read
+
+	annotation PBI_Id = fc964ebceccf4517a19cade75cef0b2a
+
