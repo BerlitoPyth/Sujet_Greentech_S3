@@ -63,4 +63,6 @@ docs/                                documentations technique et fonctionnelle (
 
 ## Équipe
 
-_À compléter._
+- Adrien Berliat
+- Elsa Benhamou
+- Luca Lallemand
