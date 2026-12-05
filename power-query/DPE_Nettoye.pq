@@ -58,6 +58,13 @@ let
     Types = Table.TransformColumnTypes(Colonnes, {
         {"Latitude", type number}, {"Longitude", type number},
         {"surface_habitable_logement", type number}, {"conso_5_usages_par_m2_ep", type number}
-    })
+    }),
+    // Clé entière tirée de numero_dpe (AADD + E/N + 7 chiffres + 1 caractère) : la relation F_Deperdition -> F_DPE
+    // parcourt 2,6 M de lignes, 5 fois plus vite sur un entier que sur un texte de 13 caractères (analyseur de performances)
+    Cle = Table.AddColumn(Types, "Cle_dpe", each
+        let n = [numero_dpe] in
+        ((Number.From(Text.Start(n, 4)) * 2 + (if Text.At(n, 4) = "N" then 1 else 0)) * 10000000
+            + Number.From(Text.Middle(n, 5, 7))) * 128 + Character.ToNumber(Text.End(n, 1)),
+        Int64.Type)
 in
-    Types
+    Cle
