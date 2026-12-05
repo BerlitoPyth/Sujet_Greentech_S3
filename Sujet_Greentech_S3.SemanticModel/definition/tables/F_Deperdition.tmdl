@@ -2,27 +2,24 @@
 table F_Deperdition
 	lineageTag: d8d3d3b2-c1f4-4211-8c57-3e85e6d926f8
 
-	column numero_dpe
-		dataType: string
-		isHidden
-		lineageTag: 78f4d27e-9da6-423f-851d-72387652ff3a
-		sourceColumn: numero_dpe
-
 	column Poste
 		dataType: string
 		lineageTag: b5654085-d506-48d6-8f28-92b566a5972f
 		sourceColumn: Poste
-
-	column Deperdition_W_K
-		dataType: double
-		lineageTag: 80a80fd9-8b74-48b3-b765-afdc7f2e3bcd
-		sourceColumn: Deperdition_W_K
 
 	column Part_du_DPE
 		dataType: double
 		formatString: 0.0 %
 		lineageTag: 559deac2-859a-49ff-8ade-bbad0b87577c
 		sourceColumn: Part_du_DPE
+
+	column Cle_dpe
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6c1e2f0a-4b7d-4c55-9a1e-2d3f4a5b6c71
+		summarizeBy: none
+		sourceColumn: Cle_dpe
 
 	partition F_Deperdition = m
 		mode: import
@@ -31,19 +28,21 @@ table F_Deperdition
 				let
 				    Source = Table.SelectRows(DPE_Nettoye, each [Source] = "Existant"),
 				    Postes = Table.SelectColumns(Source, {
-				        "numero_dpe",
+				        "Cle_dpe",
 				        "deperditions_murs", "deperditions_baies_vitrees", "deperditions_planchers_hauts", "deperditions_planchers_bas",
 				        "deperditions_ponts_thermiques", "deperditions_portes", "deperditions_renouvellement_air"
 				    }),
 				    // Les valeurs brutes mélangent DPE d'immeuble et d'appartement : on raisonne en part des pertes de chaque DPE
 				    Total = Table.AddColumn(Postes, "Total", each List.Sum(List.Skip(Record.FieldValues(_), 1)), type number),
 				    // Le dé-pivot ignore les valeurs nulles
-				    Lignes = Table.UnpivotOtherColumns(Total, {"numero_dpe", "Total"}, "Poste", "Deperdition_W_K"),
+				    Lignes = Table.UnpivotOtherColumns(Total, {"Cle_dpe", "Total"}, "Poste", "Deperdition_W_K"),
+				    // Arrondi à 0,1 point : 566 000 valeurs distinctes -> moins de 1 000, dictionnaire VertiPaq divisé par ~20 (analyseur de performances)
+				    // Deperdition_W_K n'est utilisée par aucun visuel ni mesure : retirée du modèle
 				    Part = Table.RemoveColumns(
-				        Table.AddColumn(Lignes, "Part_du_DPE", each if [Total] > 0 then [Deperdition_W_K] / [Total] else null, Percentage.Type),
-				        {"Total"}
+				        Table.AddColumn(Lignes, "Part_du_DPE", each if [Total] > 0 then Number.Round([Deperdition_W_K] / [Total], 3) else null, Percentage.Type),
+				        {"Total", "Deperdition_W_K"}
 				    ),
-				    Libelles = Table.TransformColumns(Part, {{"Poste", each Record.Field([
+				    Libelles = Table.TransformColumns(Part,{{"Poste", each Record.Field([
 				        deperditions_murs = "Murs",
 				        deperditions_baies_vitrees = "Baies vitrées",
 				        deperditions_planchers_hauts = "Toiture / plancher haut",
@@ -51,10 +50,9 @@ table F_Deperdition
 				        deperditions_ponts_thermiques = "Ponts thermiques",
 				        deperditions_portes = "Portes",
 				        deperditions_renouvellement_air = "Renouvellement d'air"
-				    ], _), type text}}),
-				    Types = Table.TransformColumnTypes(Libelles, {{"Deperdition_W_K", type number}})
+				    ], _), type text}})
 				in
-				    Types
+				    Libelles
 
-	annotation PBI_ResultType = Exception
+	annotation PBI_ResultType = Table
 

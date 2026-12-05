@@ -8,7 +8,7 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation __PBI_TimeIntelligenceEnabled = 1
+annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
 
@@ -24,8 +24,6 @@ ref table _Mesures
 ref table 'Ville A'
 ref table 'Ville B'
 ref table Comparaison
-ref table DateTableTemplate_154e057d-25fd-4d35-917d-7c5022171df1
-ref table LocalDateTable_10ec7a98-9068-4b87-a6dd-734d1be9d2ac
 ref table Date
 
 ref role Admin

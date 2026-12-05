@@ -25,11 +25,6 @@ table F_DPE
 		summarizeBy: none
 		sourceColumn: date_etablissement_dpe
 
-		variation Variation
-			isDefault
-			relationship: 8819c527-a855-48f4-b29c-dba5f8764f35
-			defaultHierarchy: LocalDateTable_10ec7a98-9068-4b87-a6dd-734d1be9d2ac.'Hiérarchie de dates'
-
 		annotation UnderlyingDateTimeDataType = Date
 
 		annotation SummarizationSetBy = Automatic
@@ -159,6 +154,14 @@ table F_DPE
 		sourceColumn: qualite_isolation_enveloppe
 
 		annotation SummarizationSetBy = Automatic
+
+	column Cle_dpe
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9b2d4e6f-1a3c-4e5d-8f7a-0b1c2d3e4f52
+		summarizeBy: none
+		sourceColumn: Cle_dpe
 
 	partition F_DPE = m
 		mode: import

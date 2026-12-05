@@ -14,16 +14,11 @@ relationship F_DPE_type_batiment_D_TypeBatiment_type_batiment
 	fromColumn: F_DPE.type_batiment
 	toColumn: D_TypeBatiment.type_batiment
 
-relationship F_Deperdition_numero_dpe_F_DPE_numero_dpe
-	fromColumn: F_Deperdition.numero_dpe
-	toColumn: F_DPE.numero_dpe
-
-relationship 8819c527-a855-48f4-b29c-dba5f8764f35
-	joinOnDateBehavior: datePartOnly
-	fromColumn: F_DPE.date_etablissement_dpe
-	toColumn: LocalDateTable_10ec7a98-9068-4b87-a6dd-734d1be9d2ac.Date
-
 relationship F_DPE_date_etablissement_dpe_Date_Date
 	fromColumn: F_DPE.date_etablissement_dpe
 	toColumn: Date.Date
+
+relationship F_Deperdition_Cle_dpe_F_DPE_Cle_dpe
+	fromColumn: F_Deperdition.Cle_dpe
+	toColumn: F_DPE.Cle_dpe
 
