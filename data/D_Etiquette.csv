@@ -1,0 +1,8 @@
+Etiquette,Tri,Couleur,Conso_max_kWh_m2,Passoire,Interdiction_location,Statut_location
+A,1,#009C6D,70,false,,Louable
+B,2,#52B153,110,false,,Louable
+C,3,#78BD76,180,false,,Louable
+D,4,#F4E70F,250,false,,Louable
+E,5,#F0B50F,330,false,2034,Interdit à la location en 2034
+F,6,#EB8235,420,true,2028,Interdit à la location en 2028
+G,7,#D7221F,,true,2025,Interdit à la location depuis 2025
