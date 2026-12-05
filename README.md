@@ -11,8 +11,8 @@ Fil rouge : **les passoires thermiques** (étiquettes F et G), que la loi Climat
 | Rapport Power BI | [`Sujet_Greentech_S3.pbix`](Sujet_Greentech_S3.pbix) (et sa version projet [`Sujet_Greentech_S3.pbip`](Sujet_Greentech_S3.pbip)) |
 | Rapport publié sur Power BI Online | _lien à ajouter_ |
 | Maquette (Figma) | [Maquette GreenTech DPE](https://www.figma.com/make/Yf7pr6qaROBHnkfzE2Jwnd) |
-| Documentation technique | _à ajouter dans `docs/`_ |
-| Documentation fonctionnelle | _à ajouter dans `docs/`_ |
+| Documentation technique | [`docs/Documentation_technique.pdf`](docs/Documentation_technique.pdf) (source Word à côté) |
+| Documentation fonctionnelle | [`docs/Documentation_fonctionnelle.pdf`](docs/Documentation_fonctionnelle.pdf) (source Word à côté) |
 | Vidéo de présentation (5 min) | _lien à ajouter_ |
 
 ## Le rapport
@@ -24,13 +24,13 @@ Fil rouge : **les passoires thermiques** (étiquettes F et G), que la loi Climat
 | **Diagnostic** | D'où vient la chaleur perdue (murs, toiture, fenêtres…), combien coûte une passoire, comment est-elle chauffée ? |
 | **Comparaison de villes** | Deux villes au choix, face à face sur les mêmes indicateurs |
 
-Chiffres clés (parc existant) : **7,2 %** de passoires sur les trois villes, de 6,9 % à Lyon à 8,6 % à Lille ; dans une passoire, les **murs et la toiture** représentent près de la moitié des pertes de chaleur.
+Chiffres clés (parc existant) : **7,4 %** de passoires sur les trois villes, de 6,9 % à Lyon à 8,5 % à Lille ; dans une passoire, les **murs et la toiture** représentent près de la moitié des pertes de chaleur.
 
 ## Données
 
 - **Sources** : API de l'ADEME, [DPE des logements existants](https://data.ademe.fr/datasets/dpe03existant) et [DPE des logements neufs](https://data.ademe.fr/datasets/dpe02neuf), depuis juillet 2021.
-- **Périmètre** : Lyon (9 arrondissements), Grenoble et Lille, soit **386 065 DPE** (données au 26/10/2026).
-- **Import** : Power Query interroge directement l'API, page par page (10 000 lignes par appel). L'actualisation complète prend environ 15 minutes.
+- **Périmètre** : Lyon (9 arrondissements), Grenoble et Lille, soit **392 724 DPE** (données au 02/12/2026).
+- **Import** : Power Query interroge directement l'API, page par page (10 000 lignes par appel). L'actualisation complète prend environ 20 minutes.
 
 ## Modèle de données
 
@@ -52,6 +52,7 @@ power-query/                         requêtes Power Query, lisibles hors de Pow
 dax/                                 mesures, table Date, groupe de calcul et règles RLS
 theme/GreenTech.json                 thème Power BI de la charte graphique
 power-query/bonus-enedis/            piste non intégrée : comparaison avec la consommation réelle Enedis
+docs/                                documentations technique et fonctionnelle (PDF + Word), schéma et captures
 ```
 
 ## Ouvrir et actualiser le rapport
