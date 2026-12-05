@@ -13,7 +13,7 @@ Fil rouge : **les passoires thermiques** (étiquettes F et G), que la loi Climat
 | Maquette (Figma) | [Maquette GreenTech DPE](https://www.figma.com/make/Yf7pr6qaROBHnkfzE2Jwnd) |
 | Documentation technique | [`docs/Documentation_technique.pdf`](docs/Documentation_technique.pdf) (source Word à côté) |
 | Documentation fonctionnelle | [`docs/Documentation_fonctionnelle.pdf`](docs/Documentation_fonctionnelle.pdf) (source Word à côté) |
-| Vidéo de présentation (5 min) | _lien à ajouter_ |
+| Vidéo de présentation (5 min) | [Vidéo YouTube (non répertoriée)](https://www.youtube.com/watch?v=6u0Se2li7pE) |
 
 ## Le rapport
 
