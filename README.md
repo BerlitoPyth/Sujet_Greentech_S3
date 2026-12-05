@@ -31,6 +31,7 @@ Chiffres clés (parc existant) : **7,4 %** de passoires sur les trois villes, de
 - **Sources** : API de l'ADEME, [DPE des logements existants](https://data.ademe.fr/datasets/dpe03existant) et [DPE des logements neufs](https://data.ademe.fr/datasets/dpe02neuf), depuis juillet 2021.
 - **Périmètre** : Lyon (9 arrondissements), Grenoble et Lille, soit **392 724 DPE** (données au 02/12/2026).
 - **Import** : Power Query interroge directement l'API, page par page (10 000 lignes par appel). L'actualisation complète prend environ 20 minutes.
+- **Table de référence** : [`data/D_Etiquette.csv`](data/D_Etiquette.csv) (seuils du DPE, couleurs, échéances de la loi Climat et résilience), importée en CSV depuis ce dépôt GitHub.
 
 ## Modèle de données
 
@@ -49,6 +50,7 @@ Sujet_Greentech_S3.pbip              projet Power BI (même rapport, au format t
 Sujet_Greentech_S3.Report/           pages et visuels du rapport (format PBIR)
 Sujet_Greentech_S3.SemanticModel/    modèle de données (format TMDL) : la référence
 power-query/                         requêtes Power Query, lisibles hors de Power BI
+data/D_Etiquette.csv                 table de référence des étiquettes (importée en CSV)
 dax/                                 mesures, table Date, groupe de calcul et règles RLS
 theme/GreenTech.json                 thème Power BI de la charte graphique
 power-query/bonus-enedis/            piste non intégrée : comparaison avec la consommation réelle Enedis
@@ -58,7 +60,7 @@ docs/                                documentations technique et fonctionnelle (
 ## Ouvrir et actualiser le rapport
 
 1. Ouvrir `Sujet_Greentech_S3.pbix` (ou `.pbip`) dans **Power BI Desktop**.
-2. À la première actualisation, choisir l'authentification **Anonyme** et le niveau de confidentialité **Public** pour `https://data.ademe.fr`.
+2. À la première actualisation, choisir l'authentification **Anonyme** et le niveau de confidentialité **Public** pour `https://data.ademe.fr` et `https://raw.githubusercontent.com`.
 3. La carte (Azure Maps) nécessite d'être connecté à un compte Power BI.
 
 ## Équipe
