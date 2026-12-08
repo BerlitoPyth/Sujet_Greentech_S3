@@ -59,8 +59,8 @@ docs/                                documentations technique et fonctionnelle (
 
 ## Ouvrir et actualiser le rapport
 
-1. Ouvrir `Sujet_Greentech_S3.pbix` (ou `.pbip`) dans **Power BI Desktop**.
-2. À la première actualisation, choisir l'authentification **Anonyme** et le niveau de confidentialité **Public** pour `https://data.ademe.fr` et `https://raw.githubusercontent.com`.
+1. Ouvrir `Sujet_Greentech_S3.pbix` dans **Power BI Desktop** : les données y sont déjà chargées (au 02/12/2026), le rapport s'affiche immédiatement, sans connexion. La version `.pbip` ne contient pas les données et doit être actualisée à l'ouverture.
+2. L'actualisation (bouton **Actualiser**, environ 20 minutes) est facultative : elle recharge les DPE depuis l'API de l'ADEME. À la première actualisation, choisir l'authentification **Anonyme** et le niveau de confidentialité **Public** pour `https://data.ademe.fr` et `https://raw.githubusercontent.com`.
 3. La carte (Azure Maps) nécessite d'être connecté à un compte Power BI.
 
 ## Équipe
