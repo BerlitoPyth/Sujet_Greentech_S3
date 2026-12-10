@@ -9,7 +9,7 @@ Fil rouge : **les passoires thermiques** (étiquettes F et G), que la loi Climat
 | Livrable | Emplacement |
 |---|---|
 | Rapport Power BI | [`Sujet_Greentech_S3.pbix`](Sujet_Greentech_S3.pbix) (et sa version projet [`Sujet_Greentech_S3.pbip`](Sujet_Greentech_S3.pbip)) |
-| Rapport publié sur Power BI Online | [Ouvrir le rapport](https://app.powerbi.com/groups/me/reports/edf16d3d-3fd8-4b88-86a9-0df49cc9984a) (accès sur invitation, rôle RLS Admin) |
+| Rapport publié sur Power BI Online | [Ouvrir le rapport](https://app.powerbi.com/groups/81545a0c-ffc7-4de6-ba72-c4fae9229c2f/reports/018a8cc1-ee93-4412-89a1-e91805401fe6) dans l'espace de travail *Sujet_Greentech_S3* (accès sur invitation, rôle RLS Admin) ; copie partagée depuis Mon espace de travail : [lien](https://app.powerbi.com/groups/me/reports/edf16d3d-3fd8-4b88-86a9-0df49cc9984a) |
 | Maquette (Figma) | [Maquette GreenTech DPE](https://www.figma.com/make/Yf7pr6qaROBHnkfzE2Jwnd) |
 | Documentation technique | [`docs/Documentation_technique.pdf`](docs/Documentation_technique.pdf) (source Word à côté) |
 | Documentation fonctionnelle | [`docs/Documentation_fonctionnelle.pdf`](docs/Documentation_fonctionnelle.pdf) (source Word à côté) |
